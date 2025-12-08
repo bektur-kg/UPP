@@ -18,10 +18,6 @@ function formatExcerpt(text = '', length = 140) {
   return `${text.slice(0, length).trim()}…`
 }
 
-function lowerIncludes(haystack, needle) {
-  return haystack.toLowerCase().includes(needle.toLowerCase())
-}
-
 function useCatalog() {
   const [projects, setProjects] = useState(() => getProjects())
   const [allTags, setAllTags] = useState(() => getAllTags())
@@ -65,19 +61,19 @@ export default function Projects() {
   const [sortBy, setSortBy] = useState(() => params.get('sort') || 'featured')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(12)
+  const departments = useMemo(() => resolveDepartments(discipline), [discipline])
+  const activeDepartment = discipline ? department : ''
 
   useEffect(() => {
     const next = new URLSearchParams()
     if (searchTerm.trim()) next.set('q', searchTerm.trim())
     if (selectedTags.length) next.set('tags', selectedTags.join(','))
     if (discipline) next.set('discipline', discipline)
-    if (department) next.set('department', department)
+    if (activeDepartment) next.set('department', activeDepartment)
     if (complexity) next.set('complexity', complexity)
     if (sortBy !== 'featured') next.set('sort', sortBy)
     setParams(next, { replace: true })
-  }, [searchTerm, selectedTags, discipline, department, complexity, sortBy, setParams])
-
-  const departments = useMemo(() => resolveDepartments(discipline), [discipline])
+  }, [searchTerm, selectedTags, discipline, activeDepartment, complexity, sortBy, setParams])
   const popularTags = useMemo(() => {
     const counts = new Map()
     projects.forEach((project) => {
@@ -90,10 +86,6 @@ export default function Projects() {
       .slice(0, 12)
       .map(([tag, count]) => ({ tag, count }))
   }, [projects])
-
-  useEffect(() => {
-    setDepartment((prev) => (discipline ? prev : ''))
-  }, [discipline])
 
   const filteredProjects = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
@@ -122,7 +114,7 @@ export default function Projects() {
       }
 
       if (discipline && project.category?.discipline !== discipline) return false
-      if (department && project.category?.department !== department) return false
+      if (activeDepartment && project.category?.department !== activeDepartment) return false
       if (complexity && project.complexity !== complexity) return false
 
       return true
@@ -147,7 +139,7 @@ export default function Projects() {
         }
       }
     })
-  }, [projects, searchTerm, selectedTags, discipline, department, complexity, sortBy])
+  }, [projects, searchTerm, selectedTags, discipline, activeDepartment, complexity, sortBy])
 
   const total = filteredProjects.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -155,15 +147,12 @@ export default function Projects() {
   const start = (currentPage - 1) * pageSize
   const pageItems = filteredProjects.slice(start, start + pageSize)
 
-  useEffect(() => {
-    setPage(1)
-  }, [searchTerm, selectedTags, discipline, department, complexity, sortBy, pageSize])
-
   function toggleTag(tag) {
     setSelectedTags((prev) => {
       if (prev.includes(tag)) return prev.filter((item) => item !== tag)
       return [...prev, tag]
     })
+    setPage(1)
   }
 
   function clearAllFilters() {
@@ -173,6 +162,7 @@ export default function Projects() {
     setDepartment('')
     setComplexity('')
     setSortBy('featured')
+    setPage(1)
   }
 
   return (
@@ -334,20 +324,44 @@ export default function Projects() {
             {pageItems.map((project) => {
               const owner = project.owner || { name: 'Anonymous', avatarColor: '#0f172a' }
               const rating = avgRating(project)
+
+              function openProject() {
+                navigate(`/projects/${project.id}`)
+              }
+
+              function openOwner(event) {
+                event.stopPropagation()
+                if (owner?.id) {
+                  navigate(`/profiles/${owner.id}`)
+                }
+              }
+
               return (
-                <article key={project.id} className="project-card">
-                  <Link to={`/projects/${project.id}`} className="project-card__title">
-                    {project.title}
-                  </Link>
+                <article
+                  key={project.id}
+                  className="project-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={openProject}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      openProject()
+                    }
+                  }}
+                >
+                  <div className="project-card__header">
+                    <h3 className="project-card__title">{project.title}</h3>
+                  </div>
                   <p className="project-card__excerpt">{formatExcerpt(project.description)}</p>
                   <div className="project-card__meta">
-                    <div className="project-card__owner">
-                      <Avatar name={owner.name} color={owner.avatarColor} size={42} />
+                    <button type="button" className="project-card__owner" onClick={openOwner}>
+                      <Avatar name={owner.name} color={owner.avatarColor} size={44} />
                       <span>
                         <span className="label">Owner</span>
                         <span className="value">{owner.name}</span>
                       </span>
-                    </div>
+                    </button>
                     <div className="project-card__stats">
                       <span>⭐ {rating.toFixed(1)} ({project.ratings?.length || 0})</span>
                       <span>💬 {project.comments?.length || 0}</span>
@@ -367,7 +381,10 @@ export default function Projects() {
                         key={tag}
                         type="button"
                         className={`chip chip-button${selectedTags.includes(tag) ? ' chip--active' : ''}`}
-                        onClick={() => toggleTag(tag)}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          toggleTag(tag)
+                        }}
                       >
                         #{tag}
                       </button>

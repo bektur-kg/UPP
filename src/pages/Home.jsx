@@ -281,22 +281,45 @@ export default function Home() {
               const rating = avgRating(project)
               const owner = project.owner || { name: 'Anonymous', avatarColor: '#0f172a' }
 
+              function openProject() {
+                navigate(`/projects/${project.id}`)
+              }
+
+              function openOwner(event) {
+                event.stopPropagation()
+                if (owner?.id) {
+                  navigate(`/profiles/${owner.id}`)
+                }
+              }
+
               return (
-                <article key={project.id} className="project-card">
-                  <Link to={`/projects/${project.id}`} className="project-card__title">
-                    {project.title}
-                  </Link>
+                <article
+                  key={project.id}
+                  className="project-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={openProject}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      openProject()
+                    }
+                  }}
+                >
+                  <div className="project-card__header">
+                    <h3 className="project-card__title">{project.title}</h3>
+                  </div>
                   {project.description && (
                     <p className="project-card__excerpt">{formatExcerpt(project.description)}</p>
                   )}
                   <div className="project-card__meta">
-                    <div className="project-card__owner">
+                    <button type="button" className="project-card__owner" onClick={openOwner}>
                       <Avatar name={owner.name} color={owner.avatarColor} size={42} />
                       <span>
                         <span className="label">Owner</span>
                         <span className="value">{owner.name}</span>
                       </span>
-                    </div>
+                    </button>
                     <div className="project-card__stats">
                       <span>⭐ {rating.toFixed(1)} ({project.ratings?.length || 0})</span>
                       <span>💬 {project.comments?.length || 0}</span>
@@ -308,7 +331,10 @@ export default function Home() {
                         key={tag}
                         type="button"
                         className="chip chip-button"
-                        onClick={() => toggleTag(tag)}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          toggleTag(tag)
+                        }}
                       >
                         #{tag}
                       </button>

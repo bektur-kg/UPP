@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import Avatar from '../components/Avatar.jsx'
@@ -25,21 +25,21 @@ export default function Profiles() {
   const [disciplineFilter, setDisciplineFilter] = useState('')
   const [projectsMap, setProjectsMap] = useState({})
 
-  const refreshProjects = () => {
+  const refreshProjects = useCallback(() => {
     const map = {}
     users.forEach((student) => {
       if (!student) return
       map[student.id] = getProjectsByOwner(student.id)
     })
     setProjectsMap(map)
-  }
+  }, [users])
 
   useEffect(() => {
     refreshProjects()
     const handler = () => refreshProjects()
     window.addEventListener('upp:projects-change', handler)
     return () => window.removeEventListener('upp:projects-change', handler)
-  }, [users])
+  }, [refreshProjects])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

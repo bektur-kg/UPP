@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Avatar from '../components/Avatar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { DISCIPLINES } from '../constants/catalog.js'
@@ -52,7 +52,6 @@ function AvgRating({ project }) {
 
 export default function ProfileDetail() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { users, user: currentUser, updateProfile: mutateProfile } = useAuth()
   const profileUser = useMemo(() => users.find((student) => student?.id === id) || null, [users, id])
   const projects = useProjects(id)
@@ -110,7 +109,7 @@ export default function ProfileDetail() {
         <div className="empty-state">
           <strong>Profile not found.</strong>
           <span>
-            <Link className="back-link" to="/profiles">← Back to profiles</Link>
+            <Link className="back-link" to="/projects">← Back to catalog</Link>
           </span>
         </div>
       </div>
@@ -177,7 +176,7 @@ export default function ProfileDetail() {
     <div className="profile-page">
       <header className="profile-hero">
         <div className="profile-hero__top">
-          <Avatar name={profileUser.fullName} color={profileUser.avatarColor} size={80} />
+          <Avatar name={profileUser.fullName} color={profileUser.avatarColor} size={86} />
           <div>
             <h1 className="page-title">{profileUser.fullName}</h1>
             {profileUser.profile?.headline && (
@@ -185,7 +184,7 @@ export default function ProfileDetail() {
             )}
           </div>
           <div className="profile-hero__actions">
-            <Link to="/profiles" className="btn ghost">Back to profiles</Link>
+            <Link to="/projects" className="btn ghost">Back to catalog</Link>
             {isOwner && (
               <button type="button" className="btn primary" onClick={() => setIsEditing((prev) => !prev)}>
                 {isEditing ? 'Cancel edit' : 'Edit profile'}

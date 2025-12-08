@@ -48,18 +48,7 @@ export default function Submit() {
   const departments = useMemo(() => getDepartments(discipline), [discipline])
   const courseOptions = useMemo(() => getCourses(discipline, department), [discipline, department])
 
-  useEffect(() => {
-    if (!discipline) {
-      setDepartment('')
-      setCourse('')
-    }
-  }, [discipline])
-
-  useEffect(() => {
-    if (!courseOptions.includes(course)) {
-      setCourse('')
-    }
-  }, [courseOptions, course])
+  const safeCourse = courseOptions.includes(course) ? course : ''
 
   const tagSuggestions = useMemo(() => {
     const query = tagQuery.trim().toLowerCase()
@@ -305,7 +294,10 @@ export default function Submit() {
             <select
               value={discipline}
               onChange={(event) => {
-                setDiscipline(event.target.value)
+                const nextDiscipline = event.target.value
+                setDiscipline(nextDiscipline)
+                setDepartment('')
+                setCourse('')
               }}
             >
               <option value="">Select discipline</option>
@@ -318,7 +310,10 @@ export default function Submit() {
             <span className="field-label">Department</span>
             <select
               value={department}
-              onChange={(event) => setDepartment(event.target.value)}
+              onChange={(event) => {
+                setDepartment(event.target.value)
+                setCourse('')
+              }}
               disabled={!discipline}
             >
               <option value="">Select department</option>
@@ -330,17 +325,17 @@ export default function Submit() {
           <div className="field">
             <span className="field-label">Course</span>
             {courseOptions.length > 0 ? (
-              <select value={course} onChange={(event) => setCourse(event.target.value)}>
+              <select value={safeCourse} onChange={(event) => setCourse(event.target.value)}>
                 <option value="">Select course</option>
                 {courseOptions.map((entry) => (
                   <option key={entry} value={entry}>{entry}</option>
                 ))}
               </select>
             ) : (
-              <input
-                value={course}
+              <select
+                value={safeCourse}
                 onChange={(event) => setCourse(event.target.value)}
-                placeholder="Course or module"
+                disabled={!department}
               />
             )}
           </div>

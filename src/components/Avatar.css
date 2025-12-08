@@ -1,15 +1,20 @@
 .avatar {
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--avatar-size, 36px);
   height: var(--avatar-size, 36px);
   border-radius: 999px;
   background: var(--avatar-bg, #0f172a);
   color: rgba(255, 255, 255, 0.92);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  font-size: calc(var(--avatar-size, 36px) * 0.38);
+  font-size: calc(var(--avatar-size, 36px) * 0.42);
+  line-height: 1;
+  text-align: center;
+  vertical-align: middle;
   border: 2px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  align-content: center;
 }
