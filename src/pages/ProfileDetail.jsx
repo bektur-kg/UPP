@@ -79,7 +79,7 @@ export default function ProfileDetail() {
   }))
 
   useEffect(() => {
-    setForm({
+    const syncForm = () => setForm({
       fullName: profileUser?.fullName || '',
       headline: profileUser?.profile?.headline || '',
       bio: profileUser?.profile?.bio || '',
@@ -95,11 +95,12 @@ export default function ProfileDetail() {
       github: profileUser?.profile?.contact?.github || '',
       linkedin: profileUser?.profile?.contact?.linkedin || '',
     })
+    setTimeout(syncForm, 0)
   }, [profileUser])
 
   useEffect(() => {
     if (!profileUser && users.length > 0) {
-      setError('Profile not found')
+      setTimeout(() => setError('Profile not found'), 0)
     }
   }, [profileUser, users.length])
 

@@ -35,7 +35,7 @@ export default function Profiles() {
   }, [users])
 
   useEffect(() => {
-    refreshProjects()
+    setTimeout(refreshProjects, 0)
     const handler = () => refreshProjects()
     window.addEventListener('upp:projects-change', handler)
     return () => window.removeEventListener('upp:projects-change', handler)

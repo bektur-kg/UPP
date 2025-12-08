@@ -16,7 +16,7 @@ function writeUsers(users) {
 
 function sanitize(user) {
   if (!user) return null
-  const { password, ...safe } = user
+  const { password: _password, ...safe } = user
   return safe
 }
 

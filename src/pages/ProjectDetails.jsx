@@ -33,8 +33,8 @@ export default function ProjectDetails() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    setProject(getProjectById(id))
     const refresh = () => setProject(getProjectById(id))
+    setTimeout(refresh, 0)
     window.addEventListener('upp:projects-change', refresh)
     return () => window.removeEventListener('upp:projects-change', refresh)
   }, [id])
