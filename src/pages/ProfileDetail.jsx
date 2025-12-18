@@ -120,6 +120,57 @@ export default function ProfileDetail() {
   const disciplineMeta = findDiscipline(form.discipline)
   const departments = disciplineMeta?.departments || []
   const courseSuggestions = findDepartment(form.discipline, form.department)?.courses || []
+  const academicProfile = profileUser.profile?.academic || {}
+  const contactProfile = profileUser.profile?.contact || {}
+  const skillsList = profileUser.profile?.skills || []
+  const interestsList = profileUser.profile?.interests || []
+  const contactEntries = [
+    contactProfile.email && {
+      key: 'email',
+      label: 'Email',
+      value: contactProfile.email,
+      href: `mailto:${contactProfile.email}`,
+      icon: '✉️',
+    },
+    contactProfile.phone && {
+      key: 'phone',
+      label: 'Phone',
+      value: contactProfile.phone,
+      href: `tel:${contactProfile.phone}`,
+      icon: '📞',
+    },
+    contactProfile.website && {
+      key: 'website',
+      label: 'Website',
+      value: contactProfile.website,
+      href: contactProfile.website,
+      icon: '🌐',
+    },
+    contactProfile.github && {
+      key: 'github',
+      label: 'GitHub',
+      value: contactProfile.github,
+      href: contactProfile.github,
+      icon: '💻',
+    },
+    contactProfile.linkedin && {
+      key: 'linkedin',
+      label: 'LinkedIn',
+      value: contactProfile.linkedin,
+      href: contactProfile.linkedin,
+      icon: '🔗',
+    },
+  ].filter(Boolean)
+  const profileStats = [
+    { key: 'projects', label: 'Projects', value: projects.length },
+    { key: 'skills', label: 'Skills', value: skillsList.length },
+    { key: 'interests', label: 'Interests', value: interestsList.length },
+    {
+      key: 'year',
+      label: 'Academic year',
+      value: academicProfile.year ? `Year ${academicProfile.year}` : '—',
+    },
+  ]
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -194,23 +245,31 @@ export default function ProfileDetail() {
           </div>
         </div>
         <div className="profile-hero__meta">
-          {profileUser.profile?.academic?.discipline && (
+          {academicProfile.discipline && (
             <span className="chip">
-              {disciplineMeta?.label || profileUser.profile.academic.discipline}
+              {disciplineMeta?.label || academicProfile.discipline}
             </span>
           )}
-          {profileUser.profile?.academic?.department && (
-            <span className="chip">{profileUser.profile.academic.department}</span>
+          {academicProfile.department && (
+            <span className="chip">{academicProfile.department}</span>
           )}
-          {profileUser.profile?.academic?.course && (
-            <span className="chip">{profileUser.profile.academic.course}</span>
+          {academicProfile.course && (
+            <span className="chip">{academicProfile.course}</span>
           )}
-          {profileUser.profile?.academic?.year && (
-            <span className="chip">Year {profileUser.profile.academic.year}</span>
+          {academicProfile.year && (
+            <span className="chip">Year {academicProfile.year}</span>
           )}
           <span className="chip">
             {projects.length} project{projects.length === 1 ? '' : 's'}
           </span>
+        </div>
+        <div className="profile-hero__stats">
+          {profileStats.map((stat) => (
+            <div key={stat.key} className="profile-stat">
+              <span className="profile-stat__value">{stat.value}</span>
+              <span className="profile-stat__label">{stat.label}</span>
+            </div>
+          ))}
         </div>
       </header>
 
@@ -223,37 +282,62 @@ export default function ProfileDetail() {
 
       <section className="profile-section">
         <h2 className="profile-section__title">Contact</h2>
-        <div className="profile-contact">
-          {profileUser.profile?.contact?.email && (
-            <a href={`mailto:${profileUser.profile.contact.email}`}>{profileUser.profile.contact.email}</a>
+        <div className="profile-contact-grid">
+          {contactEntries.length === 0 && (
+            <div className="profile-contact-card muted">
+              <span className="profile-contact-card__label">Contact details</span>
+              <span className="profile-contact-card__value">No contact info provided yet.</span>
+            </div>
           )}
-          {profileUser.profile?.contact?.phone && <span>{profileUser.profile.contact.phone}</span>}
-          {profileUser.profile?.contact?.website && (
-            <a href={profileUser.profile.contact.website} target="_blank" rel="noreferrer">Website</a>
-          )}
-          {profileUser.profile?.contact?.github && (
-            <a href={profileUser.profile.contact.github} target="_blank" rel="noreferrer">GitHub</a>
-          )}
-          {profileUser.profile?.contact?.linkedin && (
-            <a href={profileUser.profile.contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-          )}
+          {contactEntries.map((entry) => {
+            const Tag = entry.href ? 'a' : 'div'
+            return (
+              <Tag
+                key={entry.key}
+                className="profile-contact-card"
+                href={entry.href}
+                target={entry.href?.startsWith('http') ? '_blank' : undefined}
+                rel={entry.href?.startsWith('http') ? 'noreferrer' : undefined}
+              >
+                <span className="profile-contact-card__icon" aria-hidden>{entry.icon}</span>
+                <div>
+                  <span className="profile-contact-card__label">{entry.label}</span>
+                  <span className="profile-contact-card__value">{entry.value}</span>
+                </div>
+              </Tag>
+            )
+          })}
         </div>
       </section>
 
-      {(profileUser.profile?.skills?.length || profileUser.profile?.interests?.length) && (
-        <section className="profile-section">
-          <div className="profile-section__header">
-            {profileUser.profile?.skills?.length > 0 && <h3>Skills</h3>}
-            {profileUser.profile?.interests?.length > 0 && <h3>Interests</h3>}
-          </div>
-          <div className="profile-section__chips">
-            {(profileUser.profile?.skills || []).map((skill) => (
-              <span key={skill} className="chip chip-pill">#{skill}</span>
-            ))}
-            {(profileUser.profile?.interests || []).map((interest) => (
-              <span key={interest} className="chip">{interest}</span>
-            ))}
-          </div>
+      {(skillsList.length || interestsList.length) && (
+        <section className="profile-section profile-section--columns">
+          {skillsList.length > 0 && (
+            <div className="profile-column">
+              <div className="profile-section__header">
+                <h3>Skills</h3>
+                <span className="profile-column__count">{skillsList.length}</span>
+              </div>
+              <div className="profile-section__chips">
+                {skillsList.map((skill) => (
+                  <span key={skill} className="chip chip-pill">#{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          {interestsList.length > 0 && (
+            <div className="profile-column">
+              <div className="profile-section__header">
+                <h3>Interests</h3>
+                <span className="profile-column__count">{interestsList.length}</span>
+              </div>
+              <div className="profile-section__chips">
+                {interestsList.map((interest) => (
+                  <span key={interest} className="chip">{interest}</span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
